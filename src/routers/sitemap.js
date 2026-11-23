@@ -5,7 +5,7 @@ const router = Router();
 
 router.get('/', async (req, res, next) => {
   try {
-    const SITE_URL = 'https://tire-store-client.vercel.app/';
+    const SITE_URL = 'https://tire-store-client.vercel.app';
     
     //Берем з MongoDB тільки _id і updatedAt - дата останнього оновлення (остальные поля не грузим для скорости)
     const tires = await TiresCollection.find({}, '_id updatedAt').lean(); //{} - «знайти всі товари», метод .lean() - повертає чисті JSON-об'єкти',
@@ -35,10 +35,9 @@ router.get('/', async (req, res, next) => {
 
     // 3. Сторінка усіх товарі (/product/:id)
     tires.forEach((tire) => {
+      const dateObj = tire.updatedAt ? new Date(tire.updatedAt) : new Date();
         // дата останньої зміни товару (наприклад, 2026-11-13)
-      const lastMod = tire.updatedAt
-        ? new Date(tire.updatedAt).toISOString().split('T')
-        : new Date().toISOString().split('T');
+      const lastMod = dateObj.toISOString().split('T')[0]; //дата YYYY-MM-DD
 
       xml += `  <url>\n`;
       xml += `    <loc>${SITE_URL}/product/${tire._id}</loc>\n`;

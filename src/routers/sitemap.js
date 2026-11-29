@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { TiresCollection } from '../db/models/tire.js';
+import { createProductSlug } from '../utils/createProductSlug.js';
 
 const router = Router();
 
@@ -38,9 +39,10 @@ router.get('/', async (req, res, next) => {
       const dateObj = tire.updatedAt ? new Date(tire.updatedAt) : new Date();
         // дата останньої зміни товару (наприклад, 2026-11-13)
       const lastMod = dateObj.toISOString().split('T')[0]; //дата YYYY-MM-DD
+      const slug = createProductSlug(tire);
 
       xml += `  <url>\n`;
-      xml += `    <loc>${SITE_URL}/product/${tire._id}</loc>\n`;
+      xml += `    <loc>${SITE_URL}/product/${slug}</loc>\n`;
       xml += `    <lastmod>${lastMod}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.8</priority>\n`;

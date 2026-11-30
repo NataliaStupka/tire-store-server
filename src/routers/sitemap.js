@@ -9,14 +9,16 @@ router.get('/', async (req, res, next) => {
     const SITE_URL = 'https://tire-store-client.vercel.app';
     
     //Берем з MongoDB тільки _id і updatedAt - дата останнього оновлення (остальные поля не грузим для скорости)
-    const tires = await TiresCollection.find({}, '_id updatedAt').lean(); //{} - «знайти всі товари», метод .lean() - повертає чисті JSON-об'єкти',
+    const tires = await TiresCollection.find({},
+       '_id category title producer modelTire diskModel size updatedAt'
+      ).lean(); //{} - «знайти всі товари», метод .lean() - повертає чисті JSON-об'єкти',
 
     // Список категорій з enum моделі tireSchema
     const categories = ['loader', 'industrial', 'agricultural', 'car', 'rims'];
 
     //стандартна шапка XML-документа, де видно що це карта сайта
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-    xml += `<urlset xmlns="http://sitemaps.org">\n`;
+    xml += `<urlset xmlns="http://sitemaps.org/schemas/sitemap/0.9">\n`;
 
     // 1. Головна сторінка
     xml += `  <url>\n`;

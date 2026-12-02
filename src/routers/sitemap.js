@@ -18,7 +18,7 @@ router.get('/', async (req, res, next) => {
 
     //стандартна шапка XML-документа, де видно що це карта сайта
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-    xml += `<urlset xmlns="http://sitemaps.org/schemas/sitemap/0.9">\n`;
+    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
     // 1. Головна сторінка
     xml += `  <url>\n`;

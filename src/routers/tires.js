@@ -25,19 +25,6 @@ const router = Router();
 router.get('/rims/sizes', ctrlWrapper(getUniqueRimsDiametersController));
 
 router.use('/:tireId', isValidId('tireId')); //відпрацює скрізь де є шлях :tireId
-// router.use(authenticate); //для всіх шляхів з /tires
-
-// // Middleware для вибору схеми валідації для PUT
-// const selectUpsertSchema = async (req, res, next) => {
-//   const { tireId } = req.params;
-//   try {
-//     const tire = await TiresCollection.findById(tireId);
-//     req.validationSchema = tire ? updateTireSchema : createTireSchema;
-//     next();
-//   } catch (error) {
-//     next(createHttpError(500, 'Error checking tire existence'));
-//   }
-// };
 
 // GET-запити доступні всім без авторизації
 router.get('/', ctrlWrapper(getTiresController));
@@ -63,13 +50,6 @@ router.put(
   validateBody(createTireSchema),
   ctrlWrapper(upsertTireController),
 );
-
-// router.put(
-//   '/:tireId',
-//   selectUpsertSchema,
-//   (req, res, next) => validateBody(req.validationSchema)(req, res, next),
-//   ctrlWrapper(upsertTireController),
-// );
 
 //PATCH
 router.patch(

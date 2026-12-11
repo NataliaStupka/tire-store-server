@@ -7,6 +7,7 @@ import {
   getUniqueRimsDiametersController,
   patchTireController,
   upsertTireController,
+  getExchangeRatesController,
 } from '../controllers/tires.js';
 import { ctrlWrapper } from '../utils/ctrlWrapper.js';
 //валідація
@@ -23,6 +24,14 @@ import { ROLES } from '../constants/role.js';
 const router = Router();
 
 router.get('/rims/sizes', ctrlWrapper(getUniqueRimsDiametersController));
+
+// Курси валют — тільки для адміністратора
+router.get(
+  '/exchange-rates',
+  authenticate,
+  checkRoles(ROLES.ADMIN),
+  ctrlWrapper(getExchangeRatesController),
+);
 
 router.use('/:tireId', isValidId('tireId')); //відпрацює скрізь де є шлях :tireId
 

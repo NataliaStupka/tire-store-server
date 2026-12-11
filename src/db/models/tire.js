@@ -10,6 +10,7 @@ const tireSchema = new Schema(
     },
     title: { type: String, required: true },
     price: { type: Number, required: true },
+    currency: {type: String, enum: ['UAH', 'USD', 'EUR', 'PLN'], default: 'USD', required: true,}, 
     size: { type: String, required: true },
     producer: { type: String, required: false },
     modelTire: { type: String, required: false }, //required: true ???

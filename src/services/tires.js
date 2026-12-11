@@ -2,6 +2,31 @@ import { TiresCollection } from '../db/models/tire.js';
 import { calculatePaginationData } from '../utils/calculatePaginationData.js';
 import { saveFile } from '../utils/saveFile.js';
 import cloudinary from 'cloudinary';
+import { getExchangeRates } from './exchangeRate.js';  // { USD: 45.0266, EUR: 48.8557, PLN: 11.0029, UAH: 1 }
+
+// додає до товару курс і розраховану ціну.
+const attachUahPrice = (tireDoc, rates) => {
+  if (!tireDoc) return null;
+
+  const tire = tireDoc.toObject ? tireDoc.toObject() : tireDoc;
+
+ // Для старих товарів без currency використовуємо USD.
+ const currency = tire.currency || 'USD';
+
+   // Отримуємо курс відповідно до валюти товару.
+  const exchangeRate = rates[currency];
+
+  if (!Number.isFinite(exchangeRate) || exchangeRate <= 0) {
+    throw new Error(`Exchange rate for ${currency} is unavailable`);
+  }
+
+  return {
+    ...tire,
+    currency,
+    exchangeRate,
+    priceUah: Math.round(Number(tire.price || 0) * exchangeRate),
+  };
+};
 
 // All tire (+sort, +filter)
 export const getAllTires = async ({
@@ -18,13 +43,13 @@ export const getAllTires = async ({
   const tireQuery = TiresCollection.find();
 
   //filter
-  console.log('FILTER-services', filter);
   if (filter.category) {
     tireQuery.where('category').equals(filter.category);
   }
   if (filter.title) {
     tireQuery.where('title').equals(filter.title);
   }
+  // ЗВЕРНУТИ УВАГУ НА ТЕ ЩО ДОДАНО ВАЛЮТУ, переробити фільтрацію по гривні
   if (filter.minPrice !== undefined || filter.maxPrice !== undefined) {
     const priceFilter = {};
     if (filter.minPrice !== undefined) priceFilter.$gte = filter.minPrice; //>=
@@ -59,9 +84,13 @@ export const getAllTires = async ({
     .sort({ [sortBy]: sortOrder === 'desc' ? -1 : 1 }) // 1-'asc', -1 - 'desc'
     .exec(); //exeс - запускає запит і повертає результат
   const paginationData = calculatePaginationData(tireCount, perPage, page);
-  console.log('TIRES===============-----', tires);
+  
+  const rates = await getExchangeRates();
+  const tiresWithUah = tires.map((tire) => attachUahPrice(tire, rates));
+  
   return {
-    data: tires,
+    // data: tires,
+      data: tiresWithUah,
     ...paginationData,
   };
 };
@@ -69,7 +98,11 @@ export const getAllTires = async ({
 //tire by ID
 export const getTireById = async (tireId) => {
   const tire = await TiresCollection.findById(tireId);
-  return tire;
+  if (!tire) return null;
+
+   const rates = await getExchangeRates();
+  // return tire;
+  return attachUahPrice(tire, rates);
 };
 
 //GET diameters rims
@@ -77,7 +110,6 @@ export const getUniqueRimsDiameters = async () => {
   //distinct - повертає унікальні значення певного поля з колекції.
   //дістане усі унікальні значення поля size, в category = 'rims',
   const sizes = await TiresCollection.distinct('size', { category: 'rims' });
-  console.log('⚡️ sizes: ', sizes);
 
   return sizes
     .filter(Boolean) //прибере false, null, undefined, '', 0, залишить "цифри"
@@ -106,7 +138,11 @@ export const createTire = async (payload) => {
     image, //за замовчуванням null
     imagePublicId, //
   });
-  return tire;
+
+const rates = await getExchangeRates();
+return attachUahPrice(tire, rates);
+
+  // return tire;
 };
 
 //PUT - PATCH  //payload - об’єкт даних для оновлення
@@ -160,11 +196,18 @@ export const updateTire = async (
   );
 
   if (!rawResult || !rawResult.value) return null;
-  return {
-    tire: rawResult.value,
-    // ...rawResult.value.toObject(), //????
-    isNew: Boolean(rawResult?.lastErrorObject?.upserted), //???
-  };
+
+const rates = await getExchangeRates();
+return {
+  tire: attachUahPrice(rawResult.value, rates),
+  isNew: Boolean(rawResult?.lastErrorObject?.upserted),
+};
+
+  // return {
+  //   tire: rawResult.value,
+  //   // ...rawResult.value.toObject(), //????
+  //   isNew: Boolean(rawResult?.lastErrorObject?.upserted), //???
+  // };
 };
 
 //DELETE-Tire

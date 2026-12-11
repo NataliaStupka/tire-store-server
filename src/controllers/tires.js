@@ -11,6 +11,8 @@ import { parsePaginationParams } from '../utils/parsePaginationParams.js';
 import { parseSortParams } from '../utils/parseSortParams.js';
 import { parseFiltersParams } from '../utils/parseFilterParams.js';
 
+import { getExchangeRates } from '../services/exchangeRate.js';
+
 export const getTiresController = async (req, res, next) => {
   //pagination
   const { page, perPage } = parsePaginationParams(req.query);
@@ -151,4 +153,20 @@ export const deleteTireController = async (req, res, next) => {
   }
 
   res.status(204).send();
+};
+
+// GET exchange rates — курси валют для адміністратора
+export const getExchangeRatesController = async (req, res) => {
+  const rates = await getExchangeRates();
+  // { USD: 45.2543, EUR: 49.1597, PLN: 11.0374, UAH: 1 }
+
+  res.json({
+    status: 200,
+    message: 'Successfully received exchange rates!',
+    data: {
+      USD: rates.USD,
+      EUR: rates.EUR,
+      PLN: rates.PLN,
+    } 
+  });
 };

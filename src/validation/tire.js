@@ -18,6 +18,10 @@ export const createTireSchema = Joi.object({
     'number.base': 'Price must be a number',
     'any.required': 'Price is required',
   }),
+  currency: Joi.string()
+    .valid('UAH','USD', 'EUR', 'PLN')
+    .default('USD')
+    .messages({'any.only': 'Currency must be one of: UAH,  USD, EUR, PLN',}),
   size: Joi.string().required().messages({
     'any.required': 'Size is required',
   }), //
@@ -75,6 +79,10 @@ export const updateTireSchema = Joi.object({
     'number.base': 'Price must be a number',
     'number.integer': 'Price must be an integer',
   }),
+  currency: Joi.string()
+    .valid('UAH','USD', 'EUR', 'PLN')
+    .optional()
+    .messages({'any.only': 'Currency must be one of: UAH, USD, EUR, PLN',}),
   size: Joi.string().messages({
     'string.base': 'Size must be a string',
   }),

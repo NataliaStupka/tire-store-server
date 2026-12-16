@@ -75,7 +75,7 @@ export const updateTireSchema = Joi.object({
     'string.min': 'Title must be at least 3 characters long',
     'string.max': 'Title must not exceed 30 characters',
   }),
-  price: Joi.number().integer().messages({
+  price: Joi.number().min(0).messages({
     'number.base': 'Price must be a number',
     'number.integer': 'Price must be an integer',
   }),
@@ -89,7 +89,7 @@ export const updateTireSchema = Joi.object({
   producer: Joi.string().allow('').optional().messages({
     'string.base': 'Producer must be a string',
   }),
-  modelTire: Joi.string().messages({
+  modelTire: Joi.string().allow('').optional().messages({
     'string.base': 'Model must be a string',
   }),
   layering: Joi.string().allow('').messages({

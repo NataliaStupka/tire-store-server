@@ -18,6 +18,7 @@ const setupSessionCookies = (res, session) => {
     sameSite: isProd ? 'None' : 'Lax',
     expires: new Date(Date.now() + REFRESH_TOKEN), //термін дії 30 днів
   });
+  
   res.cookie('sessionId', session._id, {
     httpOnly: true,
     // secure: true, //куки працюють лише по HTTPS;
@@ -73,9 +74,17 @@ export const logoutUserController = async (req, res) => {
     await logoutUser(req.cookies.sessionId); //видаляє сесію user
   }
 
+const isProd = process.env.NODE_ENV === 'production';
+  const cookieOptions = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'None' : 'Lax',
+  };
+
+
   // очищає кукі, вихід user з системи на стороні клієнта
-  res.clearCookie('sessionId');
-  res.clearCookie('refreshToken');
+  res.clearCookie('sessionId', cookieOptions);
+  res.clearCookie('refreshToken', cookieOptions);
 
   res.status(204).send();
 };

@@ -47,8 +47,9 @@ export const startServer = () => {
 
   app.use('/uploads', express.static(UPLOADS_DIR_PATH)); // 4️⃣ можливість express роздавати статичні файли
 
+  const isProd = process.env.NODE_ENV === 'production';
   app.use(
-    pino({
+    pino(isProd ? {} : {
       transport: {
         target: 'pino-pretty',
       },

@@ -6,7 +6,8 @@ const router = Router();
 
 router.get('/', async (req, res, next) => {
   try {
-    const SITE_URL = 'https://tire-store-client.vercel.app';
+    // const SITE_URL = 'https://tire-store-client.vercel.app';
+    const SITE_URL = 'https://tireswheels.com.ua';
     
     //Берем з MongoDB тільки _id і updatedAt - дата останнього оновлення (остальные поля не грузим для скорости)
     const tires = await TiresCollection.find({},

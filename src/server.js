@@ -25,6 +25,8 @@ export const startServer = () => {
   const allowedOrigins = [
     'http://localhost:5173', //  розробка
     'https://tire-store-client.vercel.app', // прод-фронтенд
+    'https://tireswheels.com.ua',
+    'https://www.tireswheels.com.ua',
     // додати swagger, local swager ?
   ];
   // 1️⃣ CORS — має бути перед усім, бо він вирішує, чи можна взагалі продовжувати запит
@@ -49,11 +51,15 @@ export const startServer = () => {
 
   const isProd = process.env.NODE_ENV === 'production';
   app.use(
-    pino(isProd ? {} : {
-      transport: {
-        target: 'pino-pretty',
-      },
-    }),
+    pino(
+      isProd
+        ? {}
+        : {
+            transport: {
+              target: 'pino-pretty',
+            },
+          },
+    ),
   );
 
   // 5️⃣ маршрути
